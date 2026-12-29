@@ -28,6 +28,29 @@ Default thresholds: row count changes over 20%, null rate changes over 10 percen
 
 CSV only; no runtime dependencies. Blank fields are missing; literal NULL is not. Inferred types are heuristic (numeric identifiers may be treated as numbers). Distinct counts are lower bounds after 10,000 unique values per column; memory also depends on value length. Numeric statistics use floating point. No raw records are persisted, but profiles may contain sensitive aggregate information. History is unbounded and the latest snapshot becomes the next baseline even after an incident.
 
+## Data freshness monitoring
+
+Check whether a CSV dataset has been updated within an
+acceptable time window.
+
+```bash
+datasentry freshness path/to/data.csv updated_at --max-age-hours 24
+```
+
+Freshness checks return one of four statuses:
+
+- `fresh`: the latest timestamp is within the threshold.
+- `stale`: the latest timestamp exceeds the maximum age.
+- `unknown`: no valid timestamps were found.
+- `future_timestamp`: the latest timestamp is in the future.
+
+ISO timestamps are normalized to UTC. Timestamps without
+timezone information are assumed to be UTC. Missing and
+invalid values are counted separately.
+
+Freshness checks use streaming CSV processing and require
+no additional dependencies.
+
 Next steps:
 1. Version profile schemas, configure thresholds, support approved baselines and retention.
 2. Add database and Parquet adapters and bounded-memory sketches.
